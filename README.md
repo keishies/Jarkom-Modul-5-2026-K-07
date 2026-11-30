@@ -228,6 +228,15 @@ Setelah konfigurasi IP dan IP forwarding, dilakukan pengujian konektivitas antar
 ### 3. Static Routing & NAT pada Gendou
 **Soal:** lampu mulai menyala, tapi tiap segmen masih seperti pulau terpisah. Fuyutsuki mengingatkan: bangun jalur dari Gendo ke bawah, cabang demi cabang. Hubungkan semua subnet dengan routing statis dan jumlah rute sesedikit mungkin. Router selain Gendo cukup punya satu default route ke atas dan rute untuk subnet di bawahnya. Gendo memakai default route ke NAT1. Subnet satu cabang yang bisa digabung tepat menjadi satu CIDR harus diringkas. Untuk soal 3 sampai 5, beri IP dan gateway sementara pada node uji. IP permanen dibuat di soal 6. Buktikan Armisael bisa ping ke Lilith, Sachiel, dan Comm-Net.
 
+> **Catatan Revisi Soal 3:** Dua prefix summary pada `init.sh` Gendou di laporan sebelumnya menggunakan skrip lama, sehingga teks 3.1, blok kode, dan folder skrip diperbaiki. Konfigurasi yang berjalan di node GNS3 sudah benar namun terjadi kekeliruan dokumentasi.
+>
+> | Cabang | Sebelum | Sesudah |
+> | :--- | :--- | :--- |
+> | Yui | `10.67.4.136/30` + `10.67.4.140/29` | `10.67.4.136/29` + `10.67.4.144/30` |
+> | Fuyutsuki | `10.67.4.148/29` | `10.67.4.148/30` + `10.67.4.152/30` |
+>
+> **Alasan:** alamat network blok /29 harus kelipatan 8, sedangkan 140 dan 148 bukan. Yui–Shinji (`.136/30`) + Yui–Rei (`.140/30`) sah diringkas menjadi `.136/29`. Fuyutsuki–Maya (`.148/30`) + Fuyutsuki–Toji (`.152/30`) tidak bisa diringkas tepat, karena /29 yang memuatnya (`.144–.151`) menelan link Yui–Mari milik cabang lain.
+
 #### 3.1 Konfigurasi Static Routing & Summary Route (/root/init.sh)
 Untuk meminimalkan jumlah entri pada tabel routing, subnet-subnet yang bersebelahan dalam satu cabang diringkas (route summarization) menjadi satu blok CIDR yang tepat, seperti pada router Gendou:
 - 10.67.4.80/29 (Monolith) + 10.67.4.88/29 (Radar) $\to$ diringkas menjadi 10.67.4.80/28 via Shigeru (10.67.4.118).   
